@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Violin Practice Tool</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>Violin Practice Tool</h1>
+  <p>108 repertoire exercises from the scale book — scales, arpeggios, string crossings, mixed. Practice data stays in this browser.</p>
+  <nav id="nav">
+    <button data-view="library" class="active">Library</button>
+    <button data-view="piece">Piece Mode</button>
+    <button data-view="session">Random Session</button>
+    <button data-view="log">Log</button>
+    <button data-view="refs">References</button>
+  </nav>
+</header>
+
+<main>
+  <div id="load-error" class="muted" style="display:none">
+    Couldn't load exercises.json — serve this folder over HTTP (e.g. <code>python3 -m http.server</code>) or open it on GitHub Pages. It won't load from a plain <code>file://</code> URL in some browsers.
+  </div>
+
+  <!-- Library -->
+  <section id="view-library" class="view active">
+    <h2>Library <span class="muted" id="lib-count"></span></h2>
+    <div class="controls">
+      <input type="search" id="lib-search" placeholder="Search piece, measures, or words…" aria-label="Search exercises">
+    </div>
+    <div class="controls"><div class="chips" id="piece-chips"></div></div>
+    <div class="controls"><div class="chips" id="section-chips"></div></div>
+    <div class="grid" id="lib-grid"></div>
+    <p class="muted" id="lib-empty" style="display:none">Nothing matches those filters.</p>
+  </section>
+
+  <!-- Piece mode -->
+  <section id="view-piece" class="view">
+    <h2>Piece Mode</h2>
+    <div class="controls">
+      <label for="piece-select">Piece</label>
+      <select id="piece-select"></select>
+    </div>
+    <div class="progress-line" id="piece-progress-line"></div>
+    <div class="progress"><div id="piece-progress-bar"></div></div>
+    <div id="piece-list"></div>
+  </section>
+
+  <!-- Random session -->
+  <section id="view-session" class="view">
+    <h2>Random Session</h2>
+    <div id="session-setup">
+      <div class="controls">
+        <label for="sess-pool">Pool</label>
+        <select id="sess-pool"></select>
+        <label for="sess-count">How many</label>
+        <input type="number" id="sess-count" value="5" min="1" max="30">
+        <label for="sess-order">Order</label>
+        <select id="sess-order">
+          <option value="random">Random</option>
+          <option value="in-order">In order</option>
+        </select>
+        <button class="primary" id="sess-start">Start session</button>
+      </div>
+      <p class="muted">Deals you a set of exercises and shows them one at a time. Rate each one after you play it — Rough, Getting there, or Solid — and it moves on. The fullstack version also had a target-tempo tracker; this static backup keeps it simple: reps, notes, and ratings.</p>
+    </div>
+    <div id="session-run" style="display:none">
+      <div class="progress-line" id="sess-progress-line"></div>
+      <div class="progress"><div id="sess-progress-bar"></div></div>
+      <div class="focus" id="sess-focus"></div>
+      <div class="controls">
+        <button id="sess-prev">← Previous</button>
+        <button id="sess-quit">End session</button>
+      </div>
+    </div>
+    <div id="session-done" style="display:none">
+      <h3>Session complete</h3>
+      <div id="session-summary"></div>
+      <div class="controls">
+        <button class="primary" id="sess-again">Start another session</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Log -->
+  <section id="view-log" class="view">
+    <h2>Practice Log</h2>
+    <p class="muted">Stored in this browser only (localStorage). Nothing leaves your device.</p>
+    <h3>Coverage</h3>
+    <div id="log-coverage"></div>
+    <h3>History</h3>
+    <div class="controls"><button class="danger" id="log-clear">Clear log</button></div>
+    <div id="log-history"></div>
+  </section>
+
+  <!-- References -->
+  <section id="view-refs" class="view">
+    <h2>References — full scores</h2>
+    <div class="controls">
+      <label for="ref-piece">Piece</label>
+      <select id="ref-piece"></select>
+    </div>
+    <div class="ref-viewer">
+      <div class="ref-nav">
+        <button id="ref-prev">← Previous page</button>
+        <span id="ref-label" class="muted"></span>
+        <button id="ref-next">Next page →</button>
+      </div>
+      <img id="ref-img" alt="Full score reference page" src="">
+      <p class="muted" id="ref-note"></p>
+    </div>
+  </section>
+</main>
+
+<div class="lightbox" id="lightbox">
+  <div>
+    <img id="lightbox-img" alt="Sheet music, enlarged" src="">
+    <p class="cap" id="lightbox-cap"></p>
+  </div>
+</div>
+
+<footer>
+  Static backup of the Muse-hosted Violin Practice Tool. Source data: the scale book
+  (<code>custom-snippets.pdf</code>, 63 pages, 108 exercises). To add exercises, add the crop to
+  <code>images/</code> and an entry to <code>exercises.json</code> — no build step.
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
