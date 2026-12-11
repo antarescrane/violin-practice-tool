@@ -55,7 +55,9 @@ URL in some browsers, because it fetches `exercises.json`.
   exercises, then etudes matched to what the piece demands (matched by
   technique — a piece with double stops pulls double-stop etudes), then the
   piece itself, ending with its next ungraduated passage and the full score
-  one tap away. Default 9 items, sizes 6/8/9/10/12; the day's plan is saved
+  one tap away. Every item in the plan shows its sheet music, and tapping
+  an item opens that exercise's detail (pins, fingerings, tempo, notes)
+  right from Today. Default 9 items, sizes 6/8/9/10/12; the day's plan is saved
   so it survives reloads, and Random mode deals the same structure at
   random with a re-roll button. An exercise graduates out of the matched
   routine only when rated Solid at the piece's full tempo — never at an

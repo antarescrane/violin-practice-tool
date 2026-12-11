@@ -798,6 +798,8 @@
   });
 
   // ---------- daily session ("Today") ----------
+  // todayDetailId: exercise open in the Today detail view (null = plan list).
+  var todayDetailId = null;
   function planQuotas(size) {
     // The piece itself is always the final item (1); the rest splits
     // scales ~35%, exercises ~25%, matched etudes the remainder.
@@ -1010,11 +1012,12 @@
       var cur = tempoFor(ex.id).current;
       var grad = isGraduated(ex, today.piece);
       var last = lastEntryFor(ex.id);
-      return '<div class="piece-item' + (grad ? " done" : "") + '">' +
+      return '<div class="piece-item' + (grad ? " done" : "") + '" data-ex="' + esc(ex.id) + '">' +
         '<div class="head"><h4>' + esc(ex.heading) + "</h4>" +
         '<span class="badge stage">' + esc(stage) + "</span>" +
         (grad ? '<span class="badge solid">Graduated</span>' : "") +
         (last ? ratingBadge(last.rating) : "") + "</div>" +
+        imgTag(ex) +
         '<p class="muted">' + esc(ex.pieceLabel) +
         (ex.techniqueLabel ? " · " + esc(ex.techniqueLabel) : "") + " — " + esc(ex.note) + "</p>" +
         '<p class="muted">Tempo now: ' + (cur == null ? "—" : cur + " BPM") +
@@ -1027,11 +1030,33 @@
     }).join("");
     $("today-plan").innerHTML = rows ||
       '<p class="muted">Nothing in today\'s plan — change the piece or size and re-roll.</p>';
+    // Today detail: if an exercise is open and still in the plan, show its
+    // full detail (same exerciseDetailHTML as Piece Mode / etude detail) in
+    // place of the plan list. Re-rendered here so pins, fingerings, tempo
+    // and ratings stay fresh after rerenderCurrent() / logging.
+    var detailEx = null;
+    if (todayDetailId && plan.items.indexOf(todayDetailId) >= 0) detailEx = byId[todayDetailId];
+    if (!detailEx) todayDetailId = null;
+    if (detailEx) {
+      var done = doneSet();
+      $("today-detail").innerHTML =
+        '<div class="controls"><button type="button" data-today-back>← Back to today\'s plan</button></div>' +
+        exerciseDetailHTML(detailEx, done[detailEx.id], lastEntryFor(detailEx.id));
+      $("today-detail").style.display = "block";
+      $("today-plan").style.display = "none";
+      $("today-start-row").style.display = "none";
+    } else {
+      $("today-detail").innerHTML = "";
+      $("today-detail").style.display = "none";
+      $("today-plan").style.display = "block";
+      $("today-start-row").style.display = "block";
+    }
   }
   function startTodaySession() {
     var plan = getPlan(false);
     var items = plan.items.map(function (id) { return byId[id]; }).filter(Boolean);
     if (!items.length) return;
+    todayDetailId = null;
     sess = { items: items, idx: 0, reps: {}, notes: {}, origin: "today",
       stages: plan.stages.slice(), piece: today.piece };
     $("today-setup").style.display = "none";
@@ -1039,6 +1064,23 @@
     $("today-run").style.display = "block";
     renderSessionStep();
   }
+  // Tap a plan row to open that exercise's detail. Taps on the sheet image
+  // are left to the lightbox; taps on buttons (e.g. "View full score") are
+  // left to their own handlers.
+  $("today-plan").addEventListener("click", function (e) {
+    if (e.target.closest("img") || e.target.closest("button")) return;
+    var row = e.target.closest(".piece-item[data-ex]");
+    if (!row || !byId[row.dataset.ex]) return;
+    todayDetailId = row.dataset.ex;
+    renderToday();
+    var d = $("today-detail");
+    if (d) d.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  $("today-detail").addEventListener("click", function (e) {
+    if (!e.target.closest("[data-today-back]")) return;
+    todayDetailId = null;
+    renderToday();
+  });
   $("today-piece").addEventListener("change", function (e) {
     today.piece = e.target.value;
     saveToday();
@@ -1247,6 +1289,7 @@
       } else {
         renderPiece();
         renderLibrary();
+        renderToday();
       }
       return;
     }

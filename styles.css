@@ -143,6 +143,8 @@ textarea.session-note {
 }
 .piece-item.done { border-color: #9dbf9f; }
 .piece-item .head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+#today-plan .piece-item { cursor: pointer; }
+#today-detail .piece-item { cursor: default; }
 .piece-item .head h4 { margin: 0; font-size: 15px; flex: 1; }
 .piece-item img { width: 100%; max-width: 760px; display: block; margin: 10px auto 4px; cursor: zoom-in; background: #fff; }
 

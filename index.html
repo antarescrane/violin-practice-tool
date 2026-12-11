@@ -29,7 +29,7 @@
   <!-- Today -->
   <section id="view-today" class="view active">
     <h2>Today <span class="muted" id="today-date"></span></h2>
-    <p class="muted">Your daily routine, built around the piece you're working on. Scales, then exercises, then etudes matched to what the piece demands, then the piece itself. An exercise graduates out of the matched routine only when it's rated Solid at the piece's full tempo — never at an intermediate tempo.</p>
+    <p class="muted">Your daily routine, built around the piece you're working on. Scales, then exercises, then etudes matched to what the piece demands, then the piece itself. An exercise graduates out of the matched routine only when it's rated Solid at the piece's full tempo — never at an intermediate tempo. Tap an item to open it.</p>
     <div id="today-setup">
       <div class="controls">
         <label for="today-piece">Current piece</label>
@@ -52,7 +52,8 @@
       </div>
       <button type="button" id="today-reroll">Re-roll today's plan</button></div>
       <div id="today-plan"></div>
-      <div class="controls"><button class="primary" id="today-start">Start today's session</button></div>
+      <div id="today-detail" style="display:none"></div>
+      <div class="controls" id="today-start-row"><button class="primary" id="today-start">Start today's session</button></div>
     </div>
     <div id="today-run" style="display:none">
       <div class="progress-line" id="today-progress-line"></div>
