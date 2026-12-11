@@ -274,7 +274,7 @@
     DATA.exercises.forEach(function (e) {
       if (pieces.indexOf(e.piece) < 0) pieces.push(e.piece);
     });
-    var opts = '<option value="all">Everything (108)</option>';
+    var opts = '<option value="all">Everything (129)</option>';
     pieces.forEach(function (p) {
       var label = DATA.exercises.find(function (e) { return e.piece === p; }).pieceLabel;
       var n = DATA.exercises.filter(function (e) { return e.piece === p; }).length;

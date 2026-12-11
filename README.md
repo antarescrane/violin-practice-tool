@@ -1,9 +1,9 @@
 # Violin Practice Tool (static backup)
 
 A standalone static version of the violin practice tool, built from the
-scale book — 108 repertoire exercises (scales, arpeggios, string crossings,
-mixed passages) drawn from Bach, Paganini, Boulanger, Rachmaninoff, and
-Tchaikovsky.
+scale book — 129 repertoire exercises (scales, arpeggios, string crossings,
+mixed passages) drawn from Bach, Paganini, Boulanger, Rachmaninoff,
+Tchaikovsky, and Glazunov.
 
 This is the owned backup copy. The version used day to day is hosted on Muse
 (slug `violin-practice-tool`) and saves practice data server-side. This static
@@ -17,7 +17,7 @@ Open `index.html` on GitHub Pages (or serve the folder: `python3 -m http.server`
 and open `http://localhost:8000`). It won't fully load from a plain `file://`
 URL in some browsers, because it fetches `exercises.json`.
 
-- **Library** — all 108 exercises as cards with the sheet music, filterable by
+- **Library** — all 129 exercises as cards with the sheet music, filterable by
   piece and section, plus text search. Click a card to view the music large.
 - **Piece Mode** — pick a piece and work through its exercises in measure
   order, one at a time. Defaults to Bach's Allegro assai (Sonata No. 3,
@@ -37,9 +37,9 @@ URL in some browsers, because it fetches `exercises.json`.
 - `index.html` — the app shell
 - `app.js` — all logic (plain JS, no dependencies)
 - `styles.css` — styling, works on phone and desktop
-- `exercises.json` — the data: all 108 exercises plus the 30 full-score
+- `exercises.json` — the data: all 129 exercises plus the 64 full-score
   reference pages
-- `images/` — the 138 sheet-music images (108 exercise crops + 30 reference
+- `images/` — the 193 sheet-music images (129 exercise crops + 64 reference
   pages)
 
 ## Adding exercises

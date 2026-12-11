@@ -829,6 +829,210 @@
    "sort": 323.0
   },
   {
+   "id": "scales-70",
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "section": "Scales",
+   "number": 70,
+   "heading": "70. Glazunov, Violin Concerto, Op. 82 — reh. 6, descending + ascending 32nd runs",
+   "measure": "reh. 6",
+   "note": "Animando, descending run at the left, long ascending run at the right.",
+   "image": "glaz-scale-pg12-sys2.png",
+   "sort": 6.0
+  },
+  {
+   "id": "scales-71",
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "section": "Scales",
+   "number": 71,
+   "heading": "71. Glazunov, Violin Concerto, Op. 82 — reh. 7 (più mosso), two long ascending 32nd runs",
+   "measure": "reh. 7",
+   "note": "Two long ascending 32nd-note scale runs, ff.",
+   "image": "glaz-scale-reh7.png",
+   "sort": 7.0
+  },
+  {
+   "id": "scales-72",
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "section": "Scales",
+   "number": 72,
+   "heading": "72. Glazunov, Violin Concerto, Op. 82 — Tempo I, continuous runs + ascending 8va run",
+   "measure": "Tempo I",
+   "note": "Continuous fast runs, long ascending 8va run at the right.",
+   "image": "glaz-scale-pg13-sys1.png",
+   "sort": 8.0
+  },
+  {
+   "id": "scales-73",
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "section": "Scales",
+   "number": 73,
+   "heading": "73. Glazunov, Violin Concerto, Op. 82 — agitato, long ascending 32nd run (sextuplets)",
+   "measure": "reh. 13–14",
+   "note": "Descending run at left, long ascending 32nd-note sextuplet run in the middle, another run at right.",
+   "image": "glaz-scale-pg16-sys2.png",
+   "sort": 13.0
+  },
+  {
+   "id": "scales-74",
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "section": "Scales",
+   "number": 74,
+   "heading": "74. Glazunov, Violin Concerto, Op. 82 — reh. 14, long ascending chromatic run",
+   "measure": "reh. 14",
+   "note": "Long ascending chromatic/scale run at the left (f).",
+   "image": "glaz-scale-reh14.png",
+   "sort": 14.0
+  },
+  {
+   "id": "scales-75",
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "section": "Scales",
+   "number": 75,
+   "heading": "75. Glazunov, Violin Concerto, Op. 82 — reh. 17, runs + ascending 8va run",
+   "measure": "reh. 17",
+   "note": "Triplet run at left, run in the middle, long ascending 8va run at right (p più tranquillo).",
+   "image": "glaz-scale-reh17.png",
+   "sort": 17.0
+  },
+  {
+   "id": "scales-76",
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "section": "Scales",
+   "number": 76,
+   "heading": "76. Glazunov, Violin Concerto, Op. 82 — whole system of 8va scale runs",
+   "measure": "reh. 17–18",
+   "note": "Entire system of continuous 8va scale runs, ascending and descending.",
+   "image": "glaz-scale-pg18-sys2.png",
+   "sort": 18.0
+  },
+  {
+   "id": "scales-77",
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "section": "Scales",
+   "number": 77,
+   "heading": "77. Glazunov, Violin Concerto, Op. 82 — Cadenza, scale run lead-in",
+   "measure": "Cadenza",
+   "note": "The scale run leading into the Cadenza (reh. 28, a piacere).",
+   "image": "glaz-scale-cadenza-leadin.png",
+   "sort": 28.0
+  },
+  {
+   "id": "scales-78",
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "section": "Scales",
+   "number": 78,
+   "heading": "78. Glazunov, Violin Concerto, Op. 82 — reh. 40, big ascending scale run",
+   "measure": "reh. 40",
+   "note": "Big ascending scale run in the 2nd bar, then more runs.",
+   "image": "glaz-scale-reh40.png",
+   "sort": 40.0
+  },
+  {
+   "id": "scales-79",
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "section": "Scales",
+   "number": 79,
+   "heading": "79. Glazunov, Violin Concerto, Op. 82 — reh. 45, chromatic 16ths",
+   "measure": "reh. 45",
+   "note": "Continuous fast chromatic 16ths across the whole system, cresc.",
+   "image": "glaz-scale-pg32-sys4.png",
+   "sort": 45.0
+  },
+  {
+   "id": "scales-80",
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "section": "Scales",
+   "number": 80,
+   "heading": "80. Glazunov, Violin Concerto, Op. 82 — sempre animando, full system of 16th runs",
+   "measure": "reh. 48",
+   "note": "Full system of fast 16th scale runs, ascending and descending.",
+   "image": "glaz-scale-pg34-sys3.png",
+   "sort": 48.0
+  },
+  {
+   "id": "scales-81",
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "section": "Scales",
+   "number": 81,
+   "heading": "81. Glazunov, Violin Concerto, Op. 82 — reh. 49 (più animato), full system",
+   "measure": "reh. 49",
+   "note": "Full system of fast ascending 16th figures, cresc.",
+   "image": "glaz-scale-pg34-sys4.png",
+   "sort": 49.0
+  },
+  {
+   "id": "scales-82",
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "section": "Scales",
+   "number": 82,
+   "heading": "82. Glazunov, Violin Concerto, Op. 82 — reh. 56, Allegro finale runs",
+   "measure": "reh. 56",
+   "note": "The Allegro finale (q=160), fast 16th runs, cresc., marked II & III.",
+   "image": "glaz-scale-reh56.png",
+   "sort": 56.0
+  },
+  {
+   "id": "scales-83",
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "section": "Scales",
+   "number": 83,
+   "heading": "83. Glazunov, Violin Concerto, Op. 82 — Allegro finale, fast runs to ff",
+   "measure": "reh. 56",
+   "note": "Fast runs, cresc. to ff (marked IV).",
+   "image": "glaz-scale-pg37-sys4.png",
+   "sort": 56.5
+  },
+  {
+   "id": "scales-84",
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "section": "Scales",
+   "number": 84,
+   "heading": "84. Glazunov, Violin Concerto, Op. 82 — chromatic 16ths (segue)",
+   "measure": "reh. 57–58",
+   "note": "Fast chromatic 16ths across the system.",
+   "image": "glaz-scale-pg38-sys4.png",
+   "sort": 58.0
+  },
+  {
+   "id": "scales-85",
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "section": "Scales",
+   "number": 85,
+   "heading": "85. Glazunov, Violin Concerto, Op. 82 — reh. 61, ascending scale runs",
+   "measure": "reh. 61",
+   "note": "Ascending scale runs, cresc.",
+   "image": "glaz-scale-reh61.png",
+   "sort": 61.0
+  },
+  {
+   "id": "scales-86",
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "section": "Scales",
+   "number": 86,
+   "heading": "86. Glazunov, Violin Concerto, Op. 82 — reh. 63, ascending triplet scale runs",
+   "measure": "reh. 63",
+   "note": "Ascending triplet scale runs.",
+   "image": "glaz-scale-reh63.png",
+   "sort": 63.0
+  },
+  {
    "id": "arpeggios-1",
    "piece": "allegro-assai",
    "pieceLabel": "Bach — Allegro assai (Sonata No. 3, BWV 1005)",
@@ -1019,6 +1223,42 @@
    "note": "Arpeggio figure, m. 233 (Ben sostenuto).",
    "image": "tchai-arp-m233.png",
    "sort": 233.0
+  },
+  {
+   "id": "arpeggios-17",
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "section": "Arpeggios",
+   "number": 17,
+   "heading": "17. Glazunov, Violin Concerto, Op. 82 — Cadenza, arpeggiated sextuplets",
+   "measure": "Cadenza",
+   "note": "Continuous arpeggiated sextuplet figures from the Cadenza.",
+   "image": "glaz-arp-cadenza-sextuplets.png",
+   "sort": 28.5
+  },
+  {
+   "id": "arpeggios-18",
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "section": "Arpeggios",
+   "number": 18,
+   "heading": "18. Glazunov, Violin Concerto, Op. 82 — reh. 50, broken-chord figures",
+   "measure": "reh. 50",
+   "note": "Fast broken-chord (arpeggio) figures, ff.",
+   "image": "glaz-arp-reh50.png",
+   "sort": 50.0
+  },
+  {
+   "id": "arpeggios-19",
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "section": "Arpeggios",
+   "number": 19,
+   "heading": "19. Glazunov, Violin Concerto, Op. 82 — arpeggiated 8th-note figures",
+   "measure": "reh. 62–63",
+   "note": "Arpeggiated 8th-note figures, ascending and descending.",
+   "image": "glaz-arp-pg40-sys1.png",
+   "sort": 62.0
   },
   {
    "id": "string-crossings-1",
@@ -1295,6 +1535,18 @@
    "note": "Arpeggio up, scale back down (A major). The last sweep before the chromatic run.",
    "image": "pag5-mix-sweep4-m67.png",
    "sort": 67.0
+  },
+  {
+   "id": "mixed-16",
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "section": "Mixed",
+   "number": 16,
+   "heading": "16. Glazunov, Violin Concerto, Op. 82 — reh. 2 (animato), continuous triplet passagework",
+   "measure": "reh. 2",
+   "note": "Continuous triplet passagework, scale-dominant mixed figures.",
+   "image": "glaz-mix-reh2.png",
+   "sort": 2.0
   }
  ],
  "references": [
@@ -1507,6 +1759,244 @@
    "heading": "Reference — Tchaikovsky, Violin Concerto, I. (p. 13)",
    "note": "Mm. 328–335, the close of the movement.",
    "image": "tchai-ref-p13.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 1)",
+   "note": "The full concerto, violin + piano (Auer edition, Carl Fischer 1920). The opening — Moderato, espressivo.",
+   "image": "glaz-ref-p08.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 2)",
+   "note": "Reh. 1–3.",
+   "image": "glaz-ref-p09.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 3)",
+   "note": "Reh. 4.",
+   "image": "glaz-ref-p10.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 4)",
+   "note": "Reh. 5–6.",
+   "image": "glaz-ref-p11.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 5)",
+   "note": "Reh. 6–7.",
+   "image": "glaz-ref-p12.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 6)",
+   "note": "Tempo I, reh. 8.",
+   "image": "glaz-ref-p13.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 7)",
+   "note": "The Andante begins, reh. 9–10.",
+   "image": "glaz-ref-p14.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 8)",
+   "note": "Reh. 11–12.",
+   "image": "glaz-ref-p15.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 9)",
+   "note": "Reh. 13–14, agitato.",
+   "image": "glaz-ref-p16.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 10)",
+   "note": "Reh. 15–16.",
+   "image": "glaz-ref-p17.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 11)",
+   "note": "Reh. 17–18.",
+   "image": "glaz-ref-p18.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 12)",
+   "note": "Reh. 19–20.",
+   "image": "glaz-ref-p19.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 13)",
+   "note": "Tempo I, reh. 21–22.",
+   "image": "glaz-ref-p20.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 14)",
+   "note": "Reh. 23–24.",
+   "image": "glaz-ref-p21.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 15)",
+   "note": "Reh. 25.",
+   "image": "glaz-ref-p22.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 16)",
+   "note": "Reh. 26.",
+   "image": "glaz-ref-p23.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 17)",
+   "note": "Reh. 27.",
+   "image": "glaz-ref-p24.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 18)",
+   "note": "The Cadenza, reh. 28.",
+   "image": "glaz-ref-p25.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 19)",
+   "note": "Reh. 29–30.",
+   "image": "glaz-ref-p26.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 20)",
+   "note": "Reh. 31–33.",
+   "image": "glaz-ref-p27.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 21)",
+   "note": "Reh. 34–35.",
+   "image": "glaz-ref-p28.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 22)",
+   "note": "Reh. 36–38.",
+   "image": "glaz-ref-p29.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 23)",
+   "note": "Reh. 39–40.",
+   "image": "glaz-ref-p30.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 24)",
+   "note": "Reh. 41–44.",
+   "image": "glaz-ref-p31.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 25)",
+   "note": "Reh. 45.",
+   "image": "glaz-ref-p32.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 26)",
+   "note": "Reh. 46–47.",
+   "image": "glaz-ref-p33.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 27)",
+   "note": "Reh. 48–49.",
+   "image": "glaz-ref-p34.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 28)",
+   "note": "Reh. 50–52.",
+   "image": "glaz-ref-p35.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 29)",
+   "note": "Reh. 53–55.",
+   "image": "glaz-ref-p36.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 30)",
+   "note": "The Allegro finale begins, reh. 56.",
+   "image": "glaz-ref-p37.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 31)",
+   "note": "Reh. 57–58.",
+   "image": "glaz-ref-p38.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 32)",
+   "note": "Reh. 59–61.",
+   "image": "glaz-ref-p39.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 33)",
+   "note": "Reh. 62–63.",
+   "image": "glaz-ref-p40.png"
+  },
+  {
+   "piece": "glazunov",
+   "pieceLabel": "Glazunov — Violin Concerto in A minor, Op. 82",
+   "heading": "Reference — Glazunov, Violin Concerto in A minor, Op. 82 (p. 34)",
+   "note": "Reh. 64, the close of the piece.",
+   "image": "glaz-ref-p41.png"
   }
  ]
 }
