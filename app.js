@@ -7,6 +7,7 @@
   var FING_KEY = "vpt-fingerings-v1";
   var TEMPO_KEY = "vpt-tempo-v1";
   var NOTES_KEY = "vpt-notes-v1";
+  var TODAY_KEY = "vpt-today-v1";
   var SECTIONS = ["Scales", "Arpeggios", "String Crossings", "Mixed"];
   var TECHNIQUES = ["scale", "arpeggio", "double stop", "string crossing", "mixed",
     "shifting", "trill", "bow technique", "other"];
@@ -24,6 +25,11 @@
   var fingerings = loadFingerings();
   var tempos = loadTempos();
   var notes = loadNotes();
+  var today = loadToday();
+  if (!today.piece) today.piece = "allegro-assai";
+  if (!today.size) today.size = 9;
+  if (!today.mode) today.mode = "matched";
+  if (!today.fullTempo || typeof today.fullTempo !== "object") today.fullTempo = {};
   var markMode = {}; // exId -> "sharp" | "flat" | "finger" | null (which mark a tap drops)
   var fingerNum = {}; // exId -> 0..4 (which finger a tap drops in finger mode)
 
@@ -97,6 +103,21 @@
   function saveNotes() {
     try { localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); } catch (e) {}
   }
+  // ---------- daily session ("Today") ----------
+  // today: { piece, size, mode, fullTempo: {pieceId: bpm},
+  //   plan: { date, piece, size, mode, items: [exId], stages: [stage] } }
+  // Full tempo is the piece's marked/performance tempo, entered by hand.
+  // Graduation requires Solid AT the full tempo — never an intermediate one.
+  function loadToday() {
+    try {
+      var t = JSON.parse(localStorage.getItem(TODAY_KEY) || "{}");
+      return t && typeof t === "object" ? t : {};
+    } catch (e) { return {}; }
+  }
+  function saveToday() {
+    try { localStorage.setItem(TODAY_KEY, JSON.stringify(today)); } catch (e) {}
+  }
+  function todayDateStr() { return new Date().toISOString().slice(0, 10); }
   function notesFor(exId) { return notes[exId] || ""; }
   function pinsFor(exId) { return pins[exId] || []; }
   function pinCount(exId) { return pinsFor(exId).length; }
@@ -171,6 +192,98 @@
     });
     out.sort(function (a, b) { return a.order - b.order; });
     return out;
+  }
+
+  // ---------- Today helpers: technique profiles, graduation, tempo rungs ----------
+  var SECTION_TECHNIQUE = {
+    "Scales": "scale", "Arpeggios": "arpeggio",
+    "String Crossings": "string crossing", "Mixed": "mixed"
+  };
+  // Scale-book exercises carry a section, etudes carry a technique; both
+  // reduce to the same technique vocabulary, which is the join key that
+  // matches etudes to what a piece demands.
+  function exerciseTechnique(e) {
+    return e.technique || SECTION_TECHNIQUE[e.section] || "other";
+  }
+  function pieceExercises(pieceId) {
+    return DATA.exercises.filter(function (e) { return e.piece === pieceId; })
+      .sort(function (a, b) { return a.sort - b.sort; });
+  }
+  function pieceLabel(pieceId) {
+    var ex = DATA.exercises.find(function (e) { return e.piece === pieceId; });
+    return ex ? ex.pieceLabel : pieceId;
+  }
+  function pieceTechniques(pieceId) {
+    var s = {};
+    pieceExercises(pieceId).forEach(function (e) { s[exerciseTechnique(e)] = true; });
+    return Object.keys(s);
+  }
+  // Keyword layer: an exercise's heading/note can demand a technique its
+  // section label doesn't name — e.g. Ysaÿe's "double-stop chord groups"
+  // are filed under Arpeggios but demand double-stop work, and bariolage
+  // passages demand string-crossing work. This mirrors the Muse tool's
+  // demand profile, which scans titles/notes as well as section tags.
+  var DEMAND_KEYWORDS = [
+    { re: /double[- ]stops?/i, technique: "double stop" },
+    { re: /bariolage/i, technique: "string crossing" }
+  ];
+  // A piece's demand profile: how many of its exercises demand each
+  // technique — its exercises' section counts PLUS keyword hits in each
+  // exercise's heading + note text. An exercise can count toward two
+  // techniques (an Arpeggios entry titled "double-stop chord groups"
+  // counts toward both arpeggio and double stop).
+  function pieceDemandProfile(pieceId) {
+    var counts = {};
+    pieceExercises(pieceId).forEach(function (e) {
+      var t = exerciseTechnique(e);
+      counts[t] = (counts[t] || 0) + 1;
+      var text = (e.heading || "") + " " + (e.note || "");
+      DEMAND_KEYWORDS.forEach(function (kw) {
+        if (kw.re.test(text)) counts[kw.technique] = (counts[kw.technique] || 0) + 1;
+      });
+    });
+    return counts;
+  }
+  // Techniques the matched-etude slots should draw from: the demand
+  // profile with 'scale' dropped when anything else is present (the Scale
+  // stage already covers scales). Rarest demand first, so the routine
+  // serves the piece's most distinctive demands before the common ones;
+  // ties keep first-appearance order.
+  function matchedEtudeTechniques(pieceId) {
+    var counts = pieceDemandProfile(pieceId);
+    var techs = Object.keys(counts);
+    if (techs.length > 1) techs = techs.filter(function (t) { return t !== "scale"; });
+    var order = {};
+    techs.forEach(function (t, i) { order[t] = i; });
+    techs.sort(function (a, b) { return (counts[a] - counts[b]) || (order[a] - order[b]); });
+    return techs;
+  }
+  function fullTempoFor(pieceId) {
+    var v = (today.fullTempo || {})[pieceId];
+    return (v && v >= 30 && v <= 240) ? v : null;
+  }
+  function lastRating(exId) {
+    var last = lastEntryFor(exId);
+    return last ? last.rating : null;
+  }
+  // Graduated = rated Solid AND current tempo has reached the full tempo of
+  // the piece the routine is built around. Until a full tempo is set for
+  // that piece, the rating alone decides.
+  function isGraduated(ex, refPiece) {
+    if (lastRating(ex.id) !== "Solid") return false;
+    var ft = fullTempoFor(refPiece || ex.piece);
+    if (ft == null) return true;
+    var t = tempoFor(ex.id);
+    return t.current != null && t.current >= ft;
+  }
+  // Next tempo rung: roughly current + 10%, capped at the full tempo. With
+  // no current tempo yet, start at about 60% of full tempo (nearest 5 BPM).
+  function nextRung(ex, refPiece) {
+    var ft = fullTempoFor(refPiece || ex.piece);
+    if (ft == null) return null;
+    var cur = tempoFor(ex.id).current;
+    if (cur == null) return Math.max(30, Math.round(ft * 0.6 / 5) * 5);
+    return Math.min(ft, Math.ceil(cur * 1.1));
   }
 
   // ---------- helpers ----------
@@ -272,17 +385,22 @@
   }
 
   // ---------- nav ----------
+  function showView(name) {
+    nav.querySelectorAll("button").forEach(function (x) {
+      x.classList.toggle("active", x.dataset.view === name);
+    });
+    document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("active"); });
+    $("view-" + name).classList.add("active");
+    if (name === "log") renderLog();
+    if (name === "piece") renderPiece();
+    if (name === "etudes") renderEtudes();
+    if (name === "today") renderToday();
+  }
   var nav = $("nav");
   nav.addEventListener("click", function (e) {
     var b = e.target.closest("button[data-view]");
     if (!b) return;
-    nav.querySelectorAll("button").forEach(function (x) { x.classList.remove("active"); });
-    b.classList.add("active");
-    document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("active"); });
-    $("view-" + b.dataset.view).classList.add("active");
-    if (b.dataset.view === "log") renderLog();
-    if (b.dataset.view === "piece") renderPiece();
-    if (b.dataset.view === "etudes") renderEtudes();
+    showView(b.dataset.view);
   });
 
   // ---------- lightbox ----------
@@ -367,6 +485,7 @@
     renderLibrary();
     renderPiece();
     renderEtudes();
+    renderToday();
     if (sess) renderSessionStep();
   }
   document.addEventListener("click", function (e) {
@@ -678,6 +797,294 @@
     }
   });
 
+  // ---------- daily session ("Today") ----------
+  function planQuotas(size) {
+    // The piece itself is always the final item (1); the rest splits
+    // scales ~35%, exercises ~25%, matched etudes the remainder.
+    var rest = size - 1;
+    var scales = Math.max(1, Math.round(rest * 0.35));
+    var exs = Math.max(1, Math.round(rest * 0.25));
+    var ets = rest - scales - exs;
+    if (ets < 1) { ets = 1; exs = Math.max(1, rest - scales - 1); }
+    return { scales: scales, exercises: exs, etudes: ets, piece: 1 };
+  }
+  function stageFor(ex) {
+    if (exerciseTechnique(ex) === "scale") return "Scale";
+    if (ex.area === "etudes") return "Etude";
+    return "Exercise";
+  }
+  // Very similar scales when the piece runs out of its own: same-key scales
+  // from other book pieces first (key parsed from the piece label), then any
+  // ungraduated scale. `exclude` is a set of exercise ids already in the plan.
+  function similarScales(pieceId, count, exclude) {
+    var key = null;
+    var m = /in ([A-G](?:-sharp|-flat)?(?: major| minor))/.exec(pieceLabel(pieceId));
+    if (m) key = m[1];
+    var pool = bookExercises().filter(function (e) {
+      return e.section === "Scales" && e.piece !== pieceId && !exclude[e.id] && !isGraduated(e, pieceId);
+    });
+    pool.sort(function (a, b) {
+      var ka = key && pieceLabel(a.piece).indexOf("in " + key) >= 0 ? 0 : 1;
+      var kb = key && pieceLabel(b.piece).indexOf("in " + key) >= 0 ? 0 : 1;
+      return ka - kb || (a.piece < b.piece ? -1 : a.piece > b.piece ? 1 : a.sort - b.sort);
+    });
+    return pool.slice(0, count);
+  }
+  function buildMatchedPlan(pieceId, size) {
+    var q = planQuotas(size);
+    var pieceExs = pieceExercises(pieceId);
+    var ungrad = pieceExs.filter(function (e) { return !isGraduated(e, pieceId); });
+    // The piece itself, last: its next ungraduated passage.
+    var pieceItem = ungrad[0] || pieceExs[0] || null;
+    var items = [], stages = [], inPlan = {};
+    function add(ex, stage) { items.push(ex.id); stages.push(stage); inPlan[ex.id] = true; }
+    var scales = ungrad.filter(function (e) {
+      return exerciseTechnique(e) === "scale" && (!pieceItem || e.id !== pieceItem.id);
+    });
+    var restEx = ungrad.filter(function (e) {
+      return exerciseTechnique(e) !== "scale" && (!pieceItem || e.id !== pieceItem.id);
+    });
+    var n = Math.min(q.scales, scales.length);
+    scales.slice(0, n).forEach(function (e) { add(e, "Scale"); });
+    if (n < q.scales) {
+      similarScales(pieceId, q.scales - n, inPlan).forEach(function (e) { add(e, "Scale"); });
+    }
+    restEx.slice(0, q.exercises).forEach(function (e) { add(e, "Exercise"); });
+    // Matched etudes: the piece's demand profile is its section counts
+    // PLUS keyword hits in exercise headings/notes (see
+    // pieceDemandProfile). Spread across different etudes (round-robin,
+    // one per etude per round) so the routine doesn't come from a single
+    // etude.
+    var demand = pieceDemandProfile(pieceId);
+    var pool = etudeExercises().filter(function (e) {
+      return demand[exerciseTechnique(e)] && !isGraduated(e, pieceId) && !inPlan[e.id];
+    });
+    var byTech = {};
+    pool.forEach(function (e) { (byTech[exerciseTechnique(e)] = byTech[exerciseTechnique(e)] || []).push(e); });
+    Object.keys(byTech).forEach(function (t) {
+      byTech[t].sort(function (a, b) { return (a.etudeOrder - b.etudeOrder) || (a.sort - b.sort); });
+    });
+    // Cycle through the matched techniques (rarest demand first) so the
+    // routine covers the range of what the piece demands (not just the
+    // earliest etudes' first exercises), taking at most one exercise per
+    // etude per round to spread across etudes.
+    var demandList = matchedEtudeTechniques(pieceId);
+    var needEt = q.etudes;
+    while (needEt > 0) {
+      var usedEtudes = {};
+      var added = 0;
+      demandList.forEach(function (t) {
+        if (needEt <= 0) return;
+        var list = (byTech[t] || []).filter(function (e) {
+          return !inPlan[e.id] && !usedEtudes[e.etude];
+        });
+        if (list.length) {
+          add(list[0], "Etude");
+          usedEtudes[list[0].etude] = true;
+          needEt--; added++;
+        }
+      });
+      if (!added) break;
+    }
+    // Top up short stages from the matched pool, then any ungraduated etude.
+    var target = size - 1;
+    if (items.length < target) {
+      var fill = etudeExercises().filter(function (e) {
+        return !inPlan[e.id] && !isGraduated(e, pieceId);
+      }).sort(function (a, b) {
+        var da = demand[exerciseTechnique(a)] ? 0 : 1, db = demand[exerciseTechnique(b)] ? 0 : 1;
+        return da - db || (a.etudeOrder - b.etudeOrder) || (a.sort - b.sort);
+      });
+      fill.slice(0, target - items.length).forEach(function (e) { add(e, "Etude"); });
+    }
+    if (pieceItem) add(pieceItem, "Piece");
+    return { items: items, stages: stages };
+  }
+  function buildRandomPlan(pieceId, size) {
+    var q = planQuotas(size);
+    var pieceExs = pieceExercises(pieceId);
+    var ungrad = pieceExs.filter(function (e) { return !isGraduated(e, pieceId); });
+    var pieceItem = (ungrad.length ? shuffle(ungrad) : shuffle(pieceExs))[0] || null;
+    var items = [], stages = [], inPlan = {};
+    function add(ex, stage) { items.push(ex.id); stages.push(stage); inPlan[ex.id] = true; }
+    function takeFrom(pool, n, stage) {
+      var c = 0;
+      for (var i = 0; i < pool.length && c < n; i++) {
+        if (!inPlan[pool[i].id]) { add(pool[i], stage); c++; }
+      }
+      return c;
+    }
+    // Random mode keeps the same structure but draws at random, and
+    // graduated exercises stay in the pool — random sessions are maintenance.
+    var scalePool = shuffle(DATA.exercises.filter(function (e) {
+      return exerciseTechnique(e) === "scale" && (!pieceItem || e.id !== pieceItem.id);
+    }));
+    var exPool = shuffle(bookExercises().filter(function (e) {
+      return e.section !== "Scales" && (!pieceItem || e.id !== pieceItem.id);
+    }));
+    var etPool = shuffle(etudeExercises().filter(function (e) {
+      return !pieceItem || e.id !== pieceItem.id;
+    }));
+    takeFrom(scalePool, q.scales, "Scale");
+    takeFrom(exPool, q.exercises, "Exercise");
+    takeFrom(etPool, q.etudes, "Etude");
+    var target = size - 1;
+    if (items.length < target) {
+      var all = shuffle(DATA.exercises);
+      for (var i = 0; i < all.length && items.length < target; i++) {
+        if (!inPlan[all[i].id] && (!pieceItem || all[i].id !== pieceItem.id)) add(all[i], stageFor(all[i]));
+      }
+    }
+    if (pieceItem) add(pieceItem, "Piece");
+    return { items: items, stages: stages };
+  }
+  // The day's plan is saved so it survives reloads; it rebuilds when the
+  // day, piece, size, or mode changes, or on re-roll.
+  function getPlan(force) {
+    var pieceId = today.piece || "allegro-assai";
+    var size = today.size || 9;
+    var mode = today.mode || "matched";
+    var stored = today.plan;
+    if (!force && stored && stored.date === todayDateStr() && stored.piece === pieceId &&
+        stored.size === size && stored.mode === mode && stored.items && stored.items.length) {
+      return stored;
+    }
+    var built = mode === "random" ? buildRandomPlan(pieceId, size) : buildMatchedPlan(pieceId, size);
+    today.plan = { date: todayDateStr(), piece: pieceId, size: size, mode: mode,
+      items: built.items, stages: built.stages };
+    saveToday();
+    return today.plan;
+  }
+  function renderTodaySetup() {
+    var book = [], ets = [];
+    DATA.exercises.forEach(function (e) {
+      var arr = e.area === "etudes" ? ets : book;
+      if (arr.indexOf(e.piece) < 0) arr.push(e.piece);
+    });
+    function opts(list) {
+      return list.map(function (p) {
+        return '<option value="' + esc(p) + '"' + (p === today.piece ? " selected" : "") + ">" +
+          esc(pieceLabel(p)) + "</option>";
+      }).join("");
+    }
+    $("today-piece").innerHTML =
+      '<optgroup label="Scale book">' + opts(book) + "</optgroup>" +
+      '<optgroup label="Etudes">' + opts(ets) + "</optgroup>";
+    var ftInput = $("today-fulltempo");
+    if (document.activeElement !== ftInput) {
+      var ft = fullTempoFor(today.piece);
+      ftInput.value = ft == null ? "" : ft;
+    }
+    // Full-tempo prompt: until a full tempo is set for the current piece,
+    // a Solid rating alone graduates exercises, which defeats the
+    // full-tempo guard — so surface a prompt to enter it whenever the
+    // piece is switched to one with no full tempo set.
+    var tpPrompt = $("today-tempo-prompt");
+    if (tpPrompt) {
+      if (fullTempoFor(today.piece) == null) {
+        tpPrompt.style.display = "block";
+        tpPrompt.textContent = "No full tempo set for " + pieceLabel(today.piece) +
+          " yet — enter it above (BPM). Until one is set, a Solid rating alone " +
+          "graduates exercises, so the routine can't tell whether you're at full tempo.";
+      } else {
+        tpPrompt.style.display = "none";
+        tpPrompt.textContent = "";
+      }
+    }
+    $("today-size").value = String(today.size || 9);
+    $("today-mode").querySelectorAll(".chip").forEach(function (x) {
+      x.classList.toggle("active", x.dataset.tmode === (today.mode || "matched"));
+    });
+    $("today-date").textContent = "— " + new Date().toLocaleDateString(undefined,
+      { weekday: "long", month: "long", day: "numeric" });
+  }
+  function renderToday() {
+    if (!DATA) return;
+    renderTodaySetup();
+    var plan = getPlan(false);
+    var ft = fullTempoFor(today.piece);
+    var rows = plan.items.map(function (id, i) {
+      var ex = byId[id];
+      if (!ex) return "";
+      var stage = plan.stages[i] || stageFor(ex);
+      var cur = tempoFor(ex.id).current;
+      var grad = isGraduated(ex, today.piece);
+      var last = lastEntryFor(ex.id);
+      return '<div class="piece-item' + (grad ? " done" : "") + '">' +
+        '<div class="head"><h4>' + esc(ex.heading) + "</h4>" +
+        '<span class="badge stage">' + esc(stage) + "</span>" +
+        (grad ? '<span class="badge solid">Graduated</span>' : "") +
+        (last ? ratingBadge(last.rating) : "") + "</div>" +
+        '<p class="muted">' + esc(ex.pieceLabel) +
+        (ex.techniqueLabel ? " · " + esc(ex.techniqueLabel) : "") + " — " + esc(ex.note) + "</p>" +
+        '<p class="muted">Tempo now: ' + (cur == null ? "—" : cur + " BPM") +
+        (ft ? " · full tempo " + ft + " BPM" : " · no full tempo set for this piece yet") + "</p>" +
+        (stage === "Piece"
+          ? '<div class="controls"><button type="button" data-goto-ref="' + esc(ex.piece) +
+            '">View full score</button></div>'
+          : "") +
+        "</div>";
+    }).join("");
+    $("today-plan").innerHTML = rows ||
+      '<p class="muted">Nothing in today\'s plan — change the piece or size and re-roll.</p>';
+  }
+  function startTodaySession() {
+    var plan = getPlan(false);
+    var items = plan.items.map(function (id) { return byId[id]; }).filter(Boolean);
+    if (!items.length) return;
+    sess = { items: items, idx: 0, reps: {}, notes: {}, origin: "today",
+      stages: plan.stages.slice(), piece: today.piece };
+    $("today-setup").style.display = "none";
+    $("today-done").style.display = "none";
+    $("today-run").style.display = "block";
+    renderSessionStep();
+  }
+  $("today-piece").addEventListener("change", function (e) {
+    today.piece = e.target.value;
+    saveToday();
+    renderToday();
+  });
+  $("today-size").addEventListener("change", function (e) {
+    today.size = parseInt(e.target.value, 10) || 9;
+    saveToday();
+    renderToday();
+  });
+  $("today-fulltempo").addEventListener("change", function (e) {
+    var v = parseInt(e.target.value, 10);
+    if (v >= 30 && v <= 240) today.fullTempo[today.piece] = v;
+    else delete today.fullTempo[today.piece];
+    saveToday();
+    renderToday();
+  });
+  // Tapping the full-tempo prompt focuses the tempo input.
+  $("today-tempo-prompt").addEventListener("click", function () {
+    $("today-fulltempo").focus();
+  });
+  $("today-tempo-prompt").addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("today-fulltempo").focus(); }
+  });
+  $("today-mode").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-tmode]");
+    if (!b) return;
+    today.mode = b.dataset.tmode;
+    saveToday();
+    renderToday();
+  });
+  $("today-reroll").addEventListener("click", function () {
+    getPlan(true);
+    renderToday();
+  });
+  $("today-start").addEventListener("click", startTodaySession);
+  $("today-again").addEventListener("click", function () {
+    $("today-done").style.display = "none";
+    $("today-setup").style.display = "block";
+    renderToday();
+  });
+  $("today-quit").addEventListener("click", function () { if (sess) endSession(); });
+  $("today-prev").addEventListener("click", function () {
+    if (sess && sess.idx > 0) { sess.idx--; renderSessionStep(); }
+  });
+
   // ---------- random session ----------
   var sess = null; // { items: [ex], idx: 0, reps: {}, notes: {} }
   function renderSessionSetup() {
@@ -724,7 +1131,8 @@
       }
       return (a.piece < b.piece ? -1 : a.piece > b.piece ? 1 : a.sort - b.sort);
     });
-    sess = { items: pool.slice(0, count), idx: 0, reps: {}, notes: {} };
+    sess = { items: pool.slice(0, count), idx: 0, reps: {}, notes: {},
+      origin: "random", stages: null, piece: null };
     $("session-setup").style.display = "none";
     $("session-done").style.display = "none";
     $("session-run").style.display = "block";
@@ -740,10 +1148,36 @@
       ? '<p class="note">' + esc(ex.pieceLabel) + " · " + esc(ex.techniqueLabel) +
         ' · <a href="' + esc(ex.episodeUrl) + '" target="_blank" rel="noopener">Art of Etude Ep. ' + ex.episodeNo + "</a></p>"
       : "";
-    $("sess-progress-line").textContent = "Exercise " + (sess.idx + 1) + " of " + sess.items.length;
-    $("sess-progress-bar").style.width = (100 * sess.idx / sess.items.length) + "%";
-    $("sess-focus").innerHTML =
+    // Today sessions show the stage, the tempo climb toward the piece's full
+    // tempo, and the next rung — with one tap to set the metronome to it.
+    var stageLine = "";
+    if (sess.origin === "today") {
+      var stage = (sess.stages && sess.stages[sess.idx]) || stageFor(ex);
+      var ft = fullTempoFor(sess.piece);
+      var rung = nextRung(ex, sess.piece);
+      var cur = tempoFor(ex.id).current;
+      stageLine = '<p><span class="badge stage">' + esc(stage) + "</span>" +
+        (ft ? '<span class="badge tempo">Full tempo ' + ft + " BPM</span>" : "") +
+        (isGraduated(ex, sess.piece) ? '<span class="badge solid">Graduated</span>' : "") + "</p>" +
+        (ft
+          ? '<p class="note">Tempo now: ' + (cur == null ? "—" : cur + " BPM") + " · full tempo " + ft + " BPM" +
+            (rung != null
+              ? ' · next rung <b>' + rung + ' BPM</b> <button type="button" data-rung="' + rung +
+                '">Set metronome to ' + rung + "</button>"
+              : "") + "</p>"
+          : '<p class="note">No full tempo set for this piece yet — set it above and the climb shows here.</p>') +
+        (stage === "Piece"
+          ? '<p><button type="button" data-goto-ref="' + esc(ex.piece) + '">View full score</button></p>'
+          : "");
+    }
+    var els = sess.origin === "today"
+      ? { line: "today-progress-line", bar: "today-progress-bar", focus: "today-focus", prev: "today-prev" }
+      : { line: "sess-progress-line", bar: "sess-progress-bar", focus: "sess-focus", prev: "sess-prev" };
+    $(els.line).textContent = "Exercise " + (sess.idx + 1) + " of " + sess.items.length;
+    $(els.bar).style.width = (100 * sess.idx / sess.items.length) + "%";
+    $(els.focus).innerHTML =
       "<h3>" + esc(ex.heading) + "</h3>" +
+      stageLine +
       '<p class="note">' + esc(ex.note) + "</p>" + etudeLine +
       imgTag(ex, true) +
       tempoPanel(ex) +
@@ -756,7 +1190,7 @@
         return '<button data-log="' + esc(ex.id) + '" data-rating="' + esc(r) + '" data-session="1">' + esc(r) + "</button>";
       }).join("") +
       '<span class="spacer"></span><button data-skip="1">Skip</button></div>';
-    $("sess-prev").disabled = sess.idx === 0;
+    $(els.prev).disabled = sess.idx === 0;
   }
   function endSession() {
     stopMetro();
@@ -764,13 +1198,26 @@
       var last = lastEntryFor(ex.id);
       return { ex: ex, entry: last };
     });
-    $("session-run").style.display = "none";
-    $("session-done").style.display = "block";
-    $("sess-progress-bar").style.width = "100%";
-    $("session-summary").innerHTML = "<ul>" + done.map(function (d) {
-      return "<li>" + esc(d.ex.heading) + " — " +
-        (d.entry ? ratingBadge(d.entry.rating) + " " + esc(fmtDate(d.entry.date)) : "skipped") + "</li>";
-    }).join("") + "</ul>";
+    var els = sess.origin === "today"
+      ? { run: "today-run", done: "today-done", summary: "today-summary", bar: "today-progress-bar" }
+      : { run: "session-run", done: "session-done", summary: "session-summary", bar: "sess-progress-bar" };
+    $(els.run).style.display = "none";
+    $(els.done).style.display = "block";
+    $(els.bar).style.width = "100%";
+    if (sess.origin === "today") {
+      $(els.summary).innerHTML = "<ul>" + done.map(function (d) {
+        var grad = isGraduated(d.ex, sess.piece);
+        return "<li>" + esc(d.ex.heading) + " — " +
+          (d.entry ? ratingBadge(d.entry.rating) + " " + esc(fmtDate(d.entry.date)) : "skipped") +
+          (grad ? ' <span class="badge solid">Graduated</span>' : "") + "</li>";
+      }).join("") + "</ul>" +
+        '<p class="muted">Graduated = rated Solid at the piece\'s full tempo. Graduated exercises leave the matched routine but still come up in Random mode.</p>';
+    } else {
+      $(els.summary).innerHTML = "<ul>" + done.map(function (d) {
+        return "<li>" + esc(d.ex.heading) + " — " +
+          (d.entry ? ratingBadge(d.entry.rating) + " " + esc(fmtDate(d.entry.date)) : "skipped") + "</li>";
+      }).join("") + "</ul>";
+    }
     sess = null;
   }
   $("sess-start").addEventListener("click", startSession);
@@ -818,6 +1265,20 @@
     var mt = e.target.closest("[data-metro-toggle]");
     if (mt) {
       if (Metro.playing) Metro.stop(); else Metro.start();
+      return;
+    }
+    var rung = e.target.closest("[data-rung]");
+    if (rung) {
+      Metro.setBpm(parseInt(rung.dataset.rung, 10));
+      return;
+    }
+    var gr = e.target.closest("[data-goto-ref]");
+    if (gr) {
+      refPiece = gr.dataset.gotoRef;
+      refIdx = 0;
+      renderRefSelect();
+      renderRef();
+      showView("refs");
       return;
     }
   });
@@ -978,6 +1439,7 @@
       renderRefSelect();
       renderRef();
       renderEtudes();
+      renderToday();
     })
     .catch(function () { $("load-error").style.display = "block"; });
 })();

@@ -50,6 +50,20 @@ URL in some browsers, because it fetches `exercises.json`.
 - **Practice notes** — a notes box on every exercise, saved with it. Notes
   you write in Piece Mode or in a session show up whenever that exercise
   comes up again, including in the daily routine.
+- **Today** — the daily practice session, built around one current piece
+  (default: Bach's Allegro assai). Each day's plan runs scales, then
+  exercises, then etudes matched to what the piece demands (matched by
+  technique — a piece with double stops pulls double-stop etudes), then the
+  piece itself, ending with its next ungraduated passage and the full score
+  one tap away. Default 9 items, sizes 6/8/9/10/12; the day's plan is saved
+  so it survives reloads, and Random mode deals the same structure at
+  random with a re-roll button. An exercise graduates out of the matched
+  routine only when rated Solid at the piece's full tempo — never at an
+  intermediate one — and the session shows current tempo vs. full tempo with
+  the next rung (about current + 10%) and one tap to set the metronome to
+  it. Full tempo is entered by hand per piece (no reliable metronome marks
+  exist in the sources); until one is set, the rating alone decides
+  graduation. Graduated exercises still come up in Random mode.
 - **Piece Mode** — pick a piece and work through its exercises in measure
   order, one at a time. Defaults to Bach's Allegro assai (Sonata No. 3,
   BWV 1005), the current goal — 13 exercises, mm. 1–102. Rate each one Rough /

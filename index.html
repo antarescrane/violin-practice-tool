@@ -11,7 +11,8 @@
   <h1>Violin Practice Tool</h1>
   <p>556 repertoire exercises — 178 from the scale book and 378 etudes from Kerson Leong's Art of Etude series. Practice data stays in this browser.</p>
   <nav id="nav">
-    <button data-view="library" class="active">Library</button>
+    <button data-view="today" class="active">Today</button>
+    <button data-view="library">Library</button>
     <button data-view="piece">Piece Mode</button>
     <button data-view="etudes">Etudes</button>
     <button data-view="session">Random Session</button>
@@ -25,8 +26,54 @@
     Couldn't load exercises.json — serve this folder over HTTP (e.g. <code>python3 -m http.server</code>) or open it on GitHub Pages. It won't load from a plain <code>file://</code> URL in some browsers.
   </div>
 
+  <!-- Today -->
+  <section id="view-today" class="view active">
+    <h2>Today <span class="muted" id="today-date"></span></h2>
+    <p class="muted">Your daily routine, built around the piece you're working on. Scales, then exercises, then etudes matched to what the piece demands, then the piece itself. An exercise graduates out of the matched routine only when it's rated Solid at the piece's full tempo — never at an intermediate tempo.</p>
+    <div id="today-setup">
+      <div class="controls">
+        <label for="today-piece">Current piece</label>
+        <select id="today-piece"></select>
+        <label for="today-fulltempo">Full tempo (BPM)</label>
+        <input type="number" id="today-fulltempo" min="30" max="240" placeholder="—">
+        <label for="today-size">Session size</label>
+        <select id="today-size">
+          <option value="6">6</option>
+          <option value="8">8</option>
+          <option value="9" selected>9</option>
+          <option value="10">10</option>
+          <option value="12">12</option>
+        </select>
+      </div>
+      <div id="today-tempo-prompt" class="tempo-prompt" style="display:none" role="button" tabindex="0"></div>
+      <div class="controls"><div class="chips" id="today-mode">
+        <button class="chip active" data-tmode="matched">Matched routine</button>
+        <button class="chip" data-tmode="random">Random</button>
+      </div>
+      <button type="button" id="today-reroll">Re-roll today's plan</button></div>
+      <div id="today-plan"></div>
+      <div class="controls"><button class="primary" id="today-start">Start today's session</button></div>
+    </div>
+    <div id="today-run" style="display:none">
+      <div class="progress-line" id="today-progress-line"></div>
+      <div class="progress"><div id="today-progress-bar"></div></div>
+      <div class="focus" id="today-focus"></div>
+      <div class="controls">
+        <button id="today-prev">← Previous</button>
+        <button id="today-quit">End session</button>
+      </div>
+    </div>
+    <div id="today-done" style="display:none">
+      <h3>Session complete</h3>
+      <div id="today-summary"></div>
+      <div class="controls">
+        <button class="primary" id="today-again">Back to today's plan</button>
+      </div>
+    </div>
+  </section>
+
   <!-- Library -->
-  <section id="view-library" class="view active">
+  <section id="view-library" class="view">
     <h2>Library <span class="muted" id="lib-count"></span></h2>
     <div class="controls">
       <input type="search" id="lib-search" placeholder="Search piece, measures, or words…" aria-label="Search exercises">
