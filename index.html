@@ -9,10 +9,11 @@
 <body>
 <header>
   <h1>Violin Practice Tool</h1>
-  <p>178 repertoire exercises from the scale book — scales, arpeggios, string crossings, mixed. Practice data stays in this browser.</p>
+  <p>556 repertoire exercises — 178 from the scale book and 378 etudes from Kerson Leong's Art of Etude series. Practice data stays in this browser.</p>
   <nav id="nav">
     <button data-view="library" class="active">Library</button>
     <button data-view="piece">Piece Mode</button>
+    <button data-view="etudes">Etudes</button>
     <button data-view="session">Random Session</button>
     <button data-view="log">Log</button>
     <button data-view="refs">References</button>
@@ -49,6 +50,26 @@
     <div id="piece-list"></div>
   </section>
 
+  <!-- Etudes -->
+  <section id="view-etudes" class="view">
+    <h2>Etudes <span class="muted" id="etudes-count"></span></h2>
+    <p class="muted">All 29 etudes from Kerson Leong's Art of Etude series — Kreutzer, Fiorillo, and Rode. Exercises are numbered within each etude. Browse by etude, or by technique across etudes.</p>
+    <div class="controls"><div class="chips" id="etudes-mode">
+      <button class="chip active" data-emode="etude">By etude</button>
+      <button class="chip" data-emode="tech">By technique</button>
+    </div></div>
+    <div id="etudes-by-etude">
+      <div class="controls"><div class="chips" id="etude-composer-chips"></div></div>
+      <div id="etude-list"></div>
+      <div id="etude-detail"></div>
+    </div>
+    <div id="etudes-by-tech" style="display:none">
+      <div class="controls"><div class="chips" id="tech-chips"></div></div>
+      <div class="grid" id="tech-grid"></div>
+      <p class="muted" id="tech-empty" style="display:none">Nothing matches.</p>
+    </div>
+  </section>
+
   <!-- Random session -->
   <section id="view-session" class="view">
     <h2>Random Session</h2>
@@ -65,7 +86,7 @@
         </select>
         <button class="primary" id="sess-start">Start session</button>
       </div>
-      <p class="muted">Deals you a set of exercises and shows them one at a time. Rate each one after you play it — Rough, Getting there, or Solid — and it moves on. The fullstack version also had a target-tempo tracker; this static backup keeps it simple: reps, notes, and ratings.</p>
+      <p class="muted">Deals you a set of exercises and shows them one at a time. Rate each one after you play it — Rough, Getting there, or Solid — and it moves on. The metronome BPM at rating time is logged as the tempo you practiced at; set a target tempo per exercise and watch it climb.</p>
     </div>
     <div id="session-run" style="display:none">
       <div class="progress-line" id="sess-progress-line"></div>
@@ -126,8 +147,10 @@
 
 <footer>
   Static backup of the Muse-hosted Violin Practice Tool. Source data: the scale book
-  (<code>custom-snippets.pdf</code>, 120 pages, 178 exercises). To add exercises, add the crop to
-  <code>images/</code> and an entry to <code>exercises.json</code> — no build step.
+  (<code>custom-snippets.pdf</code>, 120 pages, 178 exercises) and the Art of Etude
+  series (29 etudes, 378 exercises). 556 exercises, 127 reference pages. To add
+  exercises, add the crop to <code>images/</code> and an entry to
+  <code>exercises.json</code> — no build step.
 </footer>
 
 <script src="app.js"></script>
