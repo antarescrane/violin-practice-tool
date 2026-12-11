@@ -63,6 +63,30 @@ label { font-size: 14px; color: var(--muted); }
 .progress > div { height: 100%; background: var(--accent); width: 0%; transition: width .3s; }
 .progress-line { font-size: 14px; color: var(--muted); }
 
+/* Intonation pins — tap-to-mark sharp/flat on the sheet music */
+.sheet { position: relative; }
+.sheet img { display: block; width: 100%; }
+.sheet-wrap { margin: 10px auto 4px; }
+.piece-item .sheet-wrap { max-width: 760px; }
+.piece-item .sheet img, .focus .sheet img { margin: 0; max-width: none; }
+.focus .sheet-wrap { max-width: 900px; }
+.pin-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.pin-toggle.sharp.active { background: #fdecea; color: #a00; border-color: #d9a5a5; }
+.pin-toggle.flat.active { background: #e8f0fe; color: #174ea6; border-color: #a8c0f0; }
+.pin-hint { font-size: 13px; }
+.pin {
+  position: absolute; transform: translate(-50%, -50%);
+  font-size: 24px; font-weight: 700; line-height: 1; cursor: pointer; z-index: 5;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff;
+}
+.pin.sharp { color: #c00; }
+.pin.flat { color: #174ea6; }
+.sheet:not(.pinnable) .pin { pointer-events: none; }
+.badge.pins { background: #fdf3dd; color: var(--warn); }
+.watch-list { display: grid; gap: 6px; margin-bottom: 8px; }
+.watch-item { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+.watch-item b { font-size: 14px; }
+
 /* Library cards */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
 .card {

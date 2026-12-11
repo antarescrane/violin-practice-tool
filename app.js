@@ -3,12 +3,15 @@
   "use strict";
 
   var LOG_KEY = "vpt-log-v1";
+  var PINS_KEY = "vpt-pins-v1";
   var SECTIONS = ["Scales", "Arpeggios", "String Crossings", "Mixed"];
   var RATINGS = ["Rough", "Getting there", "Solid"];
 
   var DATA = null;          // { exercises: [...], references: [...] }
   var byId = {};
   var log = loadLog();
+  var pins = loadPins();
+  var pinMode = {}; // exId -> "sharp" | "flat" | null (which pin type a tap drops)
 
   // ---------- storage ----------
   function loadLog() {
@@ -17,6 +20,30 @@
   }
   function saveLog() {
     try { localStorage.setItem(LOG_KEY, JSON.stringify(log)); } catch (e) {}
+  }
+  // ---------- intonation pins ----------
+  // pins: { exId: [{ x, y, type }] }, x/y are % of the sheet image, type "sharp"|"flat"
+  function loadPins() {
+    try {
+      var p = JSON.parse(localStorage.getItem(PINS_KEY) || "{}");
+      return p && typeof p === "object" ? p : {};
+    } catch (e) { return {}; }
+  }
+  function savePins() {
+    try { localStorage.setItem(PINS_KEY, JSON.stringify(pins)); } catch (e) {}
+  }
+  function pinsFor(exId) { return pins[exId] || []; }
+  function pinCount(exId) { return pinsFor(exId).length; }
+  function pinCounts(exId) {
+    var s = 0, f = 0;
+    pinsFor(exId).forEach(function (p) { if (p.type === "sharp") s++; else f++; });
+    return { sharp: s, flat: f, total: s + f };
+  }
+  function pinBadge(ex) {
+    var c = pinCounts(ex.id);
+    if (!c.total) return "";
+    return '<span class="badge pins">' + c.total + " pin" + (c.total > 1 ? "s" : "") +
+      " (" + c.sharp + "♯ " + c.flat + "♭)</span>";
   }
   function logEntry(exId, rating, reps, note) {
     var entry = {
@@ -48,9 +75,36 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  function imgTag(ex, cls) {
-    return '<img src="images/' + esc(ex.image) + '" alt="' + esc(ex.heading) +
+  // Sheet music with intonation pins. pinnable=true (Piece Mode, sessions) adds the
+  // sharp/flat picker; pins are drawn on the image either way. Pins are positioned
+  // in % of the image, so they survive resizing. The .sheet div wraps the img
+  // tightly (no padding) so % coordinates line up with the notes.
+  function pinHTML(ex) {
+    return pinsFor(ex.id).map(function (p, i) {
+      var label = p.type === "sharp" ? "Sharp" : "Flat";
+      return '<span class="pin ' + p.type + '" style="left:' + p.x + "%;top:" + p.y + '%"' +
+        ' data-pin="' + i + '" title="' + label + ' — tap to remove">' +
+        (p.type === "sharp" ? "♯" : "♭") + "</span>";
+    }).join("");
+  }
+  function pinToolbar(ex) {
+    var m = pinMode[ex.id];
+    return '<div class="pin-bar"><span class="muted">Mark intonation:</span>' +
+      '<button type="button" class="pin-toggle sharp' + (m === "sharp" ? " active" : "") +
+      '" data-pin-type="sharp" data-ex="' + esc(ex.id) + '">♯ Sharp</button>' +
+      '<button type="button" class="pin-toggle flat' + (m === "flat" ? " active" : "") +
+      '" data-pin-type="flat" data-ex="' + esc(ex.id) + '">♭ Flat</button>' +
+      '<span class="muted pin-hint">' +
+      (m ? "Tap a note to drop a " + m + " pin. Tap a pin to remove it." : "Pick sharp or flat, then tap a note.") +
+      "</span></div>";
+  }
+  function imgTag(ex, pinnable) {
+    var inner = '<img src="images/' + esc(ex.image) + '" alt="' + esc(ex.heading) +
       '" loading="lazy" data-full="images/' + esc(ex.image) + '" data-cap="' + esc(ex.heading) + '">';
+    var sheet = '<div class="sheet' + (pinnable ? " pinnable" : "") + '" data-ex="' + esc(ex.id) + '">' +
+      inner + pinHTML(ex) + "</div>";
+    if (!pinnable) return sheet;
+    return '<div class="sheet-wrap">' + pinToolbar(ex) + sheet + "</div>";
   }
   function ratingBadge(r) {
     if (!r) return "";
@@ -87,6 +141,9 @@
   // ---------- lightbox ----------
   var lightbox = $("lightbox");
   document.addEventListener("click", function (e) {
+    // A tap on a pinnable sheet while a pin type is picked drops a pin, not the lightbox.
+    var sheet = e.target.closest(".sheet.pinnable");
+    if (sheet && pinMode[sheet.dataset.ex]) return;
     var img = e.target.closest("img[data-full]");
     if (img) {
       $("lightbox-img").src = img.dataset.full;
@@ -154,8 +211,52 @@
       '<span class="beat"></span><span class="beat"></span><span class="beat"></span><span class="beat"></span></span>';
   }
 
+  // ---------- intonation pins: tap handling ----------
+  // Tap a pin to remove it; tap the sheet with a type picked to drop a pin;
+  // tap a sharp/flat button to pick (or unpick) the type. Pins persist per
+  // exercise in localStorage and re-render in place.
+  function rerenderCurrent() {
+    renderLibrary();
+    renderPiece();
+    if (sess) renderSessionStep();
+  }
+  document.addEventListener("click", function (e) {
+    var pin = e.target.closest(".pin");
+    if (pin) {
+      var sh = pin.closest(".sheet");
+      var list = pinsFor(sh.dataset.ex);
+      list.splice(parseInt(pin.dataset.pin, 10), 1);
+      if (list.length) pins[sh.dataset.ex] = list; else delete pins[sh.dataset.ex];
+      savePins();
+      rerenderCurrent();
+      return;
+    }
+    var tog = e.target.closest("[data-pin-type]");
+    if (tog) {
+      var exId = tog.dataset.ex;
+      pinMode[exId] = pinMode[exId] === tog.dataset.pinType ? null : tog.dataset.pinType;
+      rerenderCurrent();
+      return;
+    }
+    var sheetImg = e.target.closest(".sheet.pinnable img");
+    if (sheetImg) {
+      var sheet2 = sheetImg.closest(".sheet");
+      var mode = pinMode[sheet2.dataset.ex];
+      if (mode) {
+        var r = sheetImg.getBoundingClientRect();
+        var x = Math.max(0, Math.min(100, 100 * (e.clientX - r.left) / r.width));
+        var y = Math.max(0, Math.min(100, 100 * (e.clientY - r.top) / r.height));
+        var arr = pinsFor(sheet2.dataset.ex);
+        arr.push({ x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, type: mode });
+        pins[sheet2.dataset.ex] = arr;
+        savePins();
+        rerenderCurrent();
+      }
+    }
+  });
+
   // ---------- library ----------
-  var libPiece = "all", libSection = "all", libQuery = "";
+  var libPiece = "all", libSection = "all", libQuery = "", libPinsOnly = false;
   function renderPieceChips() {
     var pieces = [];
     DATA.exercises.forEach(function (e) {
@@ -179,6 +280,7 @@
     var list = DATA.exercises.filter(function (e) {
       if (libPiece !== "all" && e.piece !== libPiece) return false;
       if (libSection !== "all" && e.section !== libSection) return false;
+      if (libPinsOnly && pinCount(e.id) === 0) return false;
       if (q) {
         var hay = (e.heading + " " + e.note + " " + e.measure + " " + e.pieceLabel).toLowerCase();
         if (hay.indexOf(q) < 0) return false;
@@ -195,11 +297,16 @@
         imgTag(e) +
         '<span class="card-body"><h4>' + esc(e.heading) + "</h4>" +
         '<p><span class="badge">' + esc(e.section) + "</span>" + esc(e.note) + "</p>" +
-        (done[e.id] ? '<span class="badge done">Practiced</span>' : "") + pract +
+        (done[e.id] ? '<span class="badge done">Practiced</span>' : "") + pinBadge(e) + pract +
         "</span></button>";
     }).join("");
   }
   $("lib-search").addEventListener("input", function (e) { libQuery = e.target.value; renderLibrary(); });
+  $("lib-pins-only").addEventListener("click", function (e) {
+    libPinsOnly = !libPinsOnly;
+    e.target.classList.toggle("active", libPinsOnly);
+    renderLibrary();
+  });
   $("piece-chips").addEventListener("click", function (e) {
     var b = e.target.closest("[data-piece]"); if (!b) return;
     libPiece = b.dataset.piece;
@@ -254,9 +361,9 @@
         return '<div class="piece-item' + (done[e.id] ? " done" : "") + '">' +
           '<div class="head"><h4>' + esc(e.heading) + "</h4>" +
           (done[e.id] ? '<span class="badge done">Practiced</span>' : "") +
-          (last ? ratingBadge(last.rating) : "") + "</div>" +
+          (last ? ratingBadge(last.rating) : "") + pinBadge(e) + "</div>" +
           '<p class="muted">' + esc(e.note) + "</p>" +
-          imgTag(e) +
+          imgTag(e, true) +
           (last ? '<div class="last-practiced">Last practiced ' + esc(fmtDate(last.date)) +
             (last.note ? " — " + esc(last.note) : "") + "</div>" : "") +
           '<div class="rate-row"><span class="muted">Mark done:</span>' +
@@ -274,7 +381,7 @@
     DATA.exercises.forEach(function (e) {
       if (pieces.indexOf(e.piece) < 0) pieces.push(e.piece);
     });
-    var opts = '<option value="all">Everything (129)</option>';
+    var opts = '<option value="all">Everything (178)</option>';
     pieces.forEach(function (p) {
       var label = DATA.exercises.find(function (e) { return e.piece === p; }).pieceLabel;
       var n = DATA.exercises.filter(function (e) { return e.piece === p; }).length;
@@ -312,7 +419,7 @@
     $("sess-focus").innerHTML =
       "<h3>" + esc(ex.heading) + "</h3>" +
       '<p class="note">' + esc(ex.note) + '</p>' +
-      imgTag(ex) +
+      imgTag(ex, true) +
       '<div class="controls">' + metroHTML() + "</div>" +
       '<div class="rate-row"><span class="reps">Reps: <b>' + reps + "</b></span>" +
       '<button data-rep="' + esc(ex.id) + '">+ 1 rep</button></div>' +
@@ -393,6 +500,15 @@
 
   // ---------- log view ----------
   function renderLog() {
+    // Intonation to watch: every exercise with pins, sharp/flat counts.
+    var pinEx = DATA.exercises.filter(function (e) { return pinCount(e.id) > 0; });
+    $("log-pins").innerHTML = pinEx.length ?
+      '<div class="watch-list">' + pinEx.map(function (e) {
+        var c = pinCounts(e.id);
+        return '<div class="watch-item"><b>' + esc(e.heading) + "</b> — " +
+          c.sharp + " sharp (♯), " + c.flat + " flat (♭)</div>";
+      }).join("") + "</div>" :
+      '<p class="muted">No intonation pins yet — pick sharp or flat on any exercise and tap the note.</p>';
     var done = doneSet();
     var pieces = [];
     DATA.exercises.forEach(function (e) {
@@ -401,8 +517,10 @@
     var cov = pieces.map(function (p) {
       var list = DATA.exercises.filter(function (e) { return e.piece === p; });
       var n = list.filter(function (e) { return done[e.id]; }).length;
+      var pn = list.reduce(function (t, e) { return t + pinCount(e.id); }, 0);
       var label = list[0].pieceLabel;
       return '<div class="cov"><b>' + esc(label) + "</b>" + n + " / " + list.length + " practiced" +
+        (pn ? " · " + pn + " pin" + (pn > 1 ? "s" : "") : "") +
         '<div class="progress"><div style="width:' + (list.length ? 100 * n / list.length : 0) + '%"></div></div></div>';
     }).join("");
     cov += SECTIONS.map(function (s) {

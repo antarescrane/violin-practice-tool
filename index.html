@@ -9,7 +9,7 @@
 <body>
 <header>
   <h1>Violin Practice Tool</h1>
-  <p>129 repertoire exercises from the scale book — scales, arpeggios, string crossings, mixed. Practice data stays in this browser.</p>
+  <p>178 repertoire exercises from the scale book — scales, arpeggios, string crossings, mixed. Practice data stays in this browser.</p>
   <nav id="nav">
     <button data-view="library" class="active">Library</button>
     <button data-view="piece">Piece Mode</button>
@@ -29,6 +29,7 @@
     <h2>Library <span class="muted" id="lib-count"></span></h2>
     <div class="controls">
       <input type="search" id="lib-search" placeholder="Search piece, measures, or words…" aria-label="Search exercises">
+      <button class="chip" id="lib-pins-only" type="button">Has pins</button>
     </div>
     <div class="controls"><div class="chips" id="piece-chips"></div></div>
     <div class="controls"><div class="chips" id="section-chips"></div></div>
@@ -88,6 +89,8 @@
   <section id="view-log" class="view">
     <h2>Practice Log</h2>
     <p class="muted">Stored in this browser only (localStorage). Nothing leaves your device.</p>
+    <h3>Intonation to watch</h3>
+    <div id="log-pins"></div>
     <h3>Coverage</h3>
     <div id="log-coverage"></div>
     <h3>History</h3>
@@ -123,7 +126,7 @@
 
 <footer>
   Static backup of the Muse-hosted Violin Practice Tool. Source data: the scale book
-  (<code>custom-snippets.pdf</code>, 63 pages, 129 exercises). To add exercises, add the crop to
+  (<code>custom-snippets.pdf</code>, 120 pages, 178 exercises). To add exercises, add the crop to
   <code>images/</code> and an entry to <code>exercises.json</code> — no build step.
 </footer>
 
