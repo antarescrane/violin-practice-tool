@@ -1,7 +1,7 @@
 # Violin Practice Tool (static backup)
 
 A standalone static version of the violin practice tool, built from the
-scale book — 567 repertoire exercises: 189 scale-book exercises (scales,
+scale book — 590 repertoire exercises: 212 scale-book exercises (scales,
 arpeggios, string crossings, mixed passages) drawn from Bach, Paganini,
 Boulanger, Rachmaninoff, Tchaikovsky, Glazunov, and Ysaÿe, plus 378 etude
 exercises from Kerson Leong's Art of Etude series (Kreutzer, Fiorillo,
@@ -19,7 +19,7 @@ Open `index.html` on GitHub Pages (or serve the folder: `python3 -m http.server`
 and open `http://localhost:8000`). It won't fully load from a plain `file://`
 URL in some browsers, because it fetches `exercises.json`.
 
-- **Library** — the 189 scale-book exercises as cards with the sheet music, filterable by
+- **Library** — the 212 scale-book exercises as cards with the sheet music, filterable by
   piece and section, plus text search. Click a card to view the music large.
   Exercises with intonation pins show a pin-count badge, and the "Has pins"
   filter shows only those.
@@ -68,7 +68,7 @@ URL in some browsers, because it fetches `exercises.json`.
   graduation. Graduated exercises still come up in Random mode.
 - **Piece Mode** — pick a piece and work through its exercises in measure
   order, one at a time. Defaults to Bach's Allegro assai (Sonata No. 3,
-  BWV 1005), the current goal — 13 exercises, mm. 1–102. Rate each one Rough /
+  BWV 1005), the current goal — 36 exercises, mm. 1–102. Rate each one Rough /
   Getting there / Solid to mark it done and see progress for the piece.
 - **Random Session** — pick a pool (everything, one piece, one section, all
   etudes, one etude, or one technique), how many exercises, and in-order or
@@ -86,9 +86,9 @@ URL in some browsers, because it fetches `exercises.json`.
 - `index.html` — the app shell
 - `app.js` — all logic (plain JS, no dependencies)
 - `styles.css` — styling, works on phone and desktop
-- `exercises.json` — the data: all 567 exercises plus the 128 full-score
+- `exercises.json` — the data: all 590 exercises plus the 128 full-score
   reference pages
-- `images/` — the 695 sheet-music images: 257 PNGs (189 exercise crops + 68
+- `images/` — the 718 sheet-music images: 280 PNGs (212 exercise crops + 68
   reference pages) and 438 grayscale WebP files (378 etude exercises + 60
   etude reference pages), converted from PNG at identical pixel dimensions
   to keep the repo small
