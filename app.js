@@ -173,7 +173,7 @@
     return s;
   }
   // The scale book and the etudes are separate areas; entries with no `area`
-  // are scale-book entries (the original 178).
+  // are scale-book entries (the original 178, plus the B minor Double).
   function bookExercises() { return DATA.exercises.filter(function (e) { return e.area !== "etudes"; }); }
   function etudeExercises() { return DATA.exercises.filter(function (e) { return e.area === "etudes"; }); }
   function etudesList() {
